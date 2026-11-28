@@ -6,6 +6,7 @@ import { format, plural, useLocale } from '@/lib/use-locale';
 import { cn } from '@/lib/utils';
 import { checkFixPrompt, stripDocSlug } from '../../../agent/prompt';
 import type { AgentItem, AgentQuestion, AgentSession, RespondPayload } from '../../../agent/types';
+import { copyText } from '../../lib/clipboard';
 import { AgentMarkdown } from './agent-markdown';
 
 export function Transcript({
@@ -178,10 +179,7 @@ function CopyButton({ text }: { text: string }) {
     <ActionButton
       label={copied ? t.agent.copied : t.agent.copyMessage}
       onClick={() => {
-        navigator.clipboard.writeText(text).then(
-          () => setCopied(true),
-          () => {},
-        );
+        void copyText(text).then((ok) => ok && setCopied(true));
       }}
     >
       {copied ? <Check /> : <Copy />}

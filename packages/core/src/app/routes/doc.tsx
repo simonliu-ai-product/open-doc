@@ -66,10 +66,12 @@ import {
   useAgentStatus,
 } from '../lib/agent/use-agent';
 import { useAgentBridge } from '../lib/agent-bridge';
+import { copyText } from '../lib/clipboard';
 import { exportDocAsDocx } from '../lib/export-docx';
+import { downloadBlob, downloadName } from '../lib/export-dom';
 import { exportDocAsHtml } from '../lib/export-html';
 import { exportDocAsImages } from '../lib/export-image';
-import { exportDocAsPdf } from '../lib/export-pdf';
+import { exportDocAsPdf, PrintBlockedError } from '../lib/export-pdf';
 import { useLocale, useT } from '../lib/i18n';
 import { type OutlineEntry, useDocOutline } from '../lib/outline';
 import {
@@ -83,6 +85,7 @@ import { markDocOpened } from '../lib/recent-docs';
 import { getRecordState, setRecords, useRecordIndex } from '../lib/records';
 import { scanDocument } from '../lib/scan';
 import { pageLang, resolvePageGeometry } from '../lib/sdk';
+import { toast } from '../lib/toast';
 import { useDocModule } from '../lib/use-doc-module';
 import { useDocPages } from '../lib/use-doc-pages';
 import { cn } from '../lib/utils';
@@ -555,6 +558,33 @@ export function Doc() {
     return onPage[0]?.id ?? null;
   }, [outline, currentPage]);
 
+  /*
+   * A frame that may not print (VS Code's webviews) gets the PDF the CLI makes, from the
+   * dev server. It renders the whole document: the server has no page range to obey.
+   */
+  const pdfFromServer = async (partial: boolean): Promise<boolean> => {
+    if (!doc || !docId) return false;
+    if (!import.meta.env.DEV) {
+      toast.error(t('This window cannot print'), {
+        description: t('Open the document in a browser to save a PDF.'),
+      });
+      return false;
+    }
+    const res = await fetch(`/__docs/${encodeURIComponent(docId)}/pdf`, { method: 'POST' });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      toast.error(t('Could not make the PDF'), { description: body.error ?? res.statusText });
+      return false;
+    }
+    downloadBlob(await res.blob(), `${downloadName(doc, docId)}.pdf`);
+    if (partial) {
+      toast.success(t('Saved the whole document'), {
+        description: t('This window cannot print a page range.'),
+      });
+    }
+    return true;
+  };
+
   const runDownload = async (format: DownloadFormat) => {
     if (!doc || !docId || download) return;
 
@@ -575,9 +605,14 @@ export function Doc() {
     setDownload({ format, percent: 0 });
     try {
       if (format === 'pdf') {
-        await exportDocAsPdf(doc, docId, chosen, (progress) =>
-          setDownload({ format, percent: progress.percent }),
-        );
+        try {
+          await exportDocAsPdf(doc, docId, chosen, (progress) =>
+            setDownload({ format, percent: progress.percent }),
+          );
+        } catch (err) {
+          if (!(err instanceof PrintBlockedError)) throw err;
+          if (!(await pdfFromServer(chosen.length < pages.length))) return;
+        }
       } else if (format === 'html') {
         await exportDocAsHtml(doc, docId, chosen);
       } else if (format === 'docx') {
@@ -897,16 +932,18 @@ export function Doc() {
                   <LayoutGrid className="size-3.5" />
                 </IconButton>
               </fieldset>
-              <IconButton
-                label={isFullscreen ? t('Exit fullscreen (F)') : t('Fullscreen (F)')}
-                onClick={toggleFullscreen}
-              >
-                {isFullscreen ? (
-                  <Minimize className="size-3.5" />
-                ) : (
-                  <Maximize className="size-3.5" />
-                )}
-              </IconButton>
+              {document.fullscreenEnabled && (
+                <IconButton
+                  label={isFullscreen ? t('Exit fullscreen (F)') : t('Fullscreen (F)')}
+                  onClick={toggleFullscreen}
+                >
+                  {isFullscreen ? (
+                    <Minimize className="size-3.5" />
+                  ) : (
+                    <Maximize className="size-3.5" />
+                  )}
+                </IconButton>
+              )}
             </div>
           </div>
 
@@ -1684,7 +1721,10 @@ function MoreMenu({ changes, comments }: { changes: DockToggle; comments: DockTo
             <MenuItem
               onClick={() => {
                 close();
-                navigator.clipboard.writeText(window.location.href).catch(() => {});
+                const href = window.location.href;
+                void copyText(href).then(
+                  (ok) => ok || toast.error(t('Copying is blocked here'), { description: href }),
+                );
               }}
             >
               <Link2 className={item} />
@@ -1706,11 +1746,13 @@ function CopyLink() {
       aria-label={copied ? t('Link copied') : t('Copy link')}
       title={t('Copy link')}
       onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
-        } catch {}
+        const href = window.location.href;
+        if (!(await copyText(href))) {
+          toast.error(t('Copying is blocked here'), { description: href });
+          return;
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
       }}
       className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
     >

@@ -66,4 +66,10 @@ export const DOC: Record<string, string> = {
   'Previous record': '上一筆資料',
   'Next record': '下一筆資料',
   Certificate: '證書',
+  'Copying is blocked here': '這裡無法複製',
+  'This window cannot print': '這個視窗無法列印',
+  'Open the document in a browser to save a PDF.': '請在瀏覽器打開文件來儲存 PDF。',
+  'Could not make the PDF': '無法產生 PDF',
+  'Saved the whole document': '已儲存整份文件',
+  'This window cannot print a page range.': '這個視窗無法只列印部分頁面。',
 };
