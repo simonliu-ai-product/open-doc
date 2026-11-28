@@ -67,4 +67,10 @@ export const DOC: Record<string, string> = {
   'Previous record': '이전 레코드',
   'Next record': '다음 레코드',
   Certificate: '수료증',
+  'Copying is blocked here': '여기서는 복사할 수 없습니다',
+  'This window cannot print': '이 창에서는 인쇄할 수 없습니다',
+  'Open the document in a browser to save a PDF.': 'PDF로 저장하려면 브라우저에서 문서를 여세요.',
+  'Could not make the PDF': 'PDF를 만들 수 없습니다',
+  'Saved the whole document': '문서 전체를 저장했습니다',
+  'This window cannot print a page range.': '이 창에서는 일부 페이지만 인쇄할 수 없습니다.',
 };
