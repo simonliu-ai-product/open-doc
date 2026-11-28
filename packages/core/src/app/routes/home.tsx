@@ -34,6 +34,7 @@ import { DOC_DND_MIME } from '../components/sidebar/folder-item';
 import { ALL_DOCS_ID, DRAFT_ID } from '../components/sidebar/sidebar';
 import { Menu, MenuItem, MenuSeparator } from '../components/ui/menu';
 import { useAgentStatus, useCreateDoc } from '../lib/agent/use-agent';
+import { askConfirm, askText } from '../lib/ask';
 import { coverContent } from '../lib/doc-preview';
 import { docCreatedAt, docIds, docThemes, docTitles } from '../lib/docs';
 import { type Translate, useLocale, useT } from '../lib/i18n';
@@ -393,8 +394,12 @@ function DocCard({
                 <MenuItem
                   onClick={() => {
                     close();
-                    const next = window.prompt(t('Document title'), title);
-                    if (next && next !== title) void run(() => ctx.renameDoc(docId, next));
+                    void askText(t('Document title'), title, {
+                      ok: t('Rename'),
+                      cancel: t('Cancel'),
+                    }).then((next) => {
+                      if (next && next !== title) void run(() => ctx.renameDoc(docId, next));
+                    });
                   }}
                 >
                   <PencilLine className="size-3.5" />
@@ -446,16 +451,15 @@ function DocCard({
                   destructive
                   onClick={() => {
                     close();
-                    if (
-                      !window.confirm(
-                        t('Delete "{title}"? This removes docs/{id}/ from disk.', {
-                          title,
-                          id: docId,
-                        }),
-                      )
-                    )
-                      return;
-                    void run(() => ctx.deleteDoc(docId));
+                    void askConfirm(
+                      t('Delete "{title}"? This removes docs/{id}/ from disk.', {
+                        title,
+                        id: docId,
+                      }),
+                      { ok: t('Delete'), cancel: t('Cancel'), destructive: true },
+                    ).then((yes) => {
+                      if (yes) void run(() => ctx.deleteDoc(docId));
+                    });
                   }}
                 >
                   <Trash2 className="size-3.5" />

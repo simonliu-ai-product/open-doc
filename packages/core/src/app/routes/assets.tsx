@@ -12,6 +12,7 @@ import {
 import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CARD_GRID, EmptyState, PageHeader } from '../components/browser/browser-ui';
 import { Menu, MenuItem, MenuSeparator } from '../components/ui/menu';
+import { askConfirm, askText } from '../lib/ask';
 import {
   type Asset,
   deleteAsset,
@@ -60,8 +61,9 @@ export function AssetsPage() {
       for (const file of Array.from(files)) {
         let result = await uploadAsset(scope, file);
         if (!result.ok && result.error === 'asset exists') {
-          const replace = window.confirm(
+          const replace = await askConfirm(
             t('"{name}" already exists in {scope}. Replace it?', { name: file.name, scope }),
+            { ok: t('Replace'), cancel: t('Cancel') },
           );
           if (!replace) continue;
           result = await uploadAsset(scope, file, { overwrite: true });
@@ -209,7 +211,10 @@ function AssetCard({
   };
 
   const rename = async () => {
-    const next = window.prompt(t('New file name'), asset.name);
+    const next = await askText(t('New file name'), asset.name, {
+      ok: t('Rename'),
+      cancel: t('Cancel'),
+    });
     if (!next || next === asset.name) return;
     const result = await renameAsset(scope, asset.name, next);
     if (!result.ok) onError(`${asset.name}: ${result.error}`);
@@ -217,10 +222,11 @@ function AssetCard({
   };
 
   const remove = async () => {
-    if (
-      !window.confirm(t('Delete "{name}"? This removes the file from disk.', { name: asset.name }))
-    )
-      return;
+    const yes = await askConfirm(
+      t('Delete "{name}"? This removes the file from disk.', { name: asset.name }),
+      { ok: t('Delete'), cancel: t('Cancel'), destructive: true },
+    );
+    if (!yes) return;
     const result = await deleteAsset(scope, asset.name);
     if (!result.ok) onError(`${asset.name}: ${result.error}`);
     onChanged();

@@ -75,3 +75,49 @@ test.describe('document browser', () => {
     }
   });
 });
+
+test.describe('document actions in a frame that allows no modal boxes', () => {
+  // VS Code's webviews and other editor panels frame the viewer without `allow-modals`,
+  // where window.confirm and window.prompt return at once without asking.
+  test('rename and delete ask in the page', async ({ page, request }) => {
+    const created = await request.post('/__docs/alpha/duplicate', {
+      data: { newId: 'dialog-target' },
+    });
+    expect(created.status()).toBe(200);
+    try {
+      await page.route('**/__sandboxed', (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: '<iframe sandbox="allow-scripts allow-same-origin allow-forms" src="/" style="width:1280px;height:900px;border:0"></iframe>',
+        }),
+      );
+      await page.goto('/__sandboxed');
+      const frame = page.frameLocator('iframe');
+      const card = frame
+        .locator('div.group')
+        .filter({ has: frame.locator('a[href$="/d/dialog-target"]') })
+        .first();
+      const options = () => card.getByRole('button', { name: /options$/ });
+
+      await card.hover();
+      await options().click();
+      await frame.getByRole('menuitem', { name: 'Rename' }).click();
+      const rename = frame.getByRole('dialog');
+      await rename.getByRole('textbox').fill('Renamed In Frame');
+      await rename.getByRole('button', { name: 'Rename' }).click();
+      await expect(
+        frame.getByRole('link', { name: 'Renamed In Frame', exact: true }),
+      ).toBeVisible();
+
+      await card.hover();
+      await options().click();
+      await frame.getByRole('menuitem', { name: 'Delete document' }).click();
+      const confirm = frame.getByRole('alertdialog');
+      await expect(confirm).toContainText('docs/dialog-target/');
+      await confirm.getByRole('button', { name: 'Delete' }).click();
+      await expect(frame.locator('a[href$="/d/dialog-target"]')).toHaveCount(0);
+    } finally {
+      await request.delete('/__docs/dialog-target');
+    }
+  });
+});
