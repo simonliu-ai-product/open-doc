@@ -8,7 +8,9 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { copyText } from '../../lib/clipboard';
 import { useLocale, useT } from '../../lib/i18n';
+import { toast } from '../../lib/toast';
 import { PanelIconButton, PanelShell } from '../panel/panel-shell';
 import type { CommentsState, DocComment } from './use-comments';
 
@@ -189,11 +191,13 @@ export function CommentsPanel({
   const comments = state.status === 'ready' ? state.comments : [];
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`/apply-comments docs/${docId}`);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {}
+    const command = `/apply-comments docs/${docId}`;
+    if (!(await copyText(command))) {
+      toast.error(t('Copying is blocked here'), { description: command });
+      return;
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
   };
 
   return (

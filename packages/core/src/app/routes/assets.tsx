@@ -23,6 +23,7 @@ import {
   renameAsset,
   uploadAsset,
 } from '../lib/assets';
+import { copyText } from '../lib/clipboard';
 import { docIds } from '../lib/docs';
 import { useT } from '../lib/i18n';
 import { cn } from '../lib/utils';
@@ -199,13 +200,13 @@ function AssetCard({
   const [copied, setCopied] = useState(false);
 
   const copyImport = async () => {
-    try {
-      await navigator.clipboard.writeText(importSnippet(asset));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
-    } catch (err) {
-      onError(String((err as Error).message));
+    const snippet = importSnippet(asset);
+    if (!(await copyText(snippet))) {
+      onError(`${t('Copying is blocked here')}: ${snippet}`);
+      return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
   };
 
   const rename = async () => {

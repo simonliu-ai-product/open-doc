@@ -67,4 +67,12 @@ export const DOC: Record<string, string> = {
   'Previous record': '前のレコード',
   'Next record': '次のレコード',
   Certificate: '修了証',
+  'Copying is blocked here': 'ここではコピーできません',
+  'This window cannot print': 'このウィンドウでは印刷できません',
+  'Open the document in a browser to save a PDF.':
+    'PDF を保存するには、ブラウザでドキュメントを開いてください。',
+  'Could not make the PDF': 'PDF を作成できませんでした',
+  'Saved the whole document': 'ドキュメント全体を保存しました',
+  'This window cannot print a page range.':
+    'このウィンドウではページ範囲を指定して印刷できません。',
 };

@@ -8,7 +8,9 @@ import {
   isPreviewable,
   listAssets,
 } from '../lib/assets';
+import { copyText } from '../lib/clipboard';
 import { useT } from '../lib/i18n';
+import { toast } from '../lib/toast';
 import { cn } from '../lib/utils';
 
 type Group = { scope: string; label: string; assets: Asset[] };
@@ -44,11 +46,13 @@ export function DocAssets({ docId }: { docId: string }) {
   }, [load]);
 
   const copyImport = async (asset: Asset) => {
-    try {
-      await navigator.clipboard.writeText(importSnippet(asset));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
-    } catch {}
+    const snippet = importSnippet(asset);
+    if (!(await copyText(snippet))) {
+      toast.error(t('Copying is blocked here'), { description: snippet });
+      return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
   };
 
   if (groups === null) {
