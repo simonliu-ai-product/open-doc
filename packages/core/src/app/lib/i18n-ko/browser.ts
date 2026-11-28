@@ -14,6 +14,7 @@ export const BROWSER: Record<string, string> = {
   Rename: '이름 변경',
   Duplicate: '복제',
   'Move to': '이동',
+  Replace: '바꾸기',
   Delete: '삭제',
   'Delete folder': '폴더 삭제',
   'Delete document': '문서 삭제',

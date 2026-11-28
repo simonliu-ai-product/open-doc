@@ -14,6 +14,7 @@ export const BROWSER: Record<string, string> = {
   Rename: '重新命名',
   Duplicate: '複製',
   'Move to': '移到',
+  Replace: '取代',
   Delete: '刪除',
   'Delete folder': '刪除資料夾',
   'Delete document': '刪除文件',
