@@ -1,5 +1,17 @@
 # @open-document/core
 
+## 0.17.2
+
+### Patch Changes
+
+- [#111](https://github.com/simonliu-ai-product/open-doc/pull/111) [`cdd1a7c`](https://github.com/simonliu-ai-product/open-doc/commit/cdd1a7c142bb03ef1ee34595245de63af144ac27) Thanks [@LiuYuWei](https://github.com/LiuYuWei)! - Word comments come across as `@doc-comment` notes on the paragraph they are about, instead of being counted as "not imported": the Comments panel pins them on the page, and an agent can work through them with the apply-comments skill.
+
+- [#110](https://github.com/simonliu-ai-product/open-doc/pull/110) [`6caf25c`](https://github.com/simonliu-ai-product/open-doc/commit/6caf25cb82435dd8632e66f7121389e41300fdb4) Thanks [@LiuYuWei](https://github.com/LiuYuWei)! - Rename and delete now ask in the page instead of through the browser's own confirm and prompt boxes, which a frame without `allow-modals` (VS Code's webviews, editor panels) never shows: there, deleting or renaming a document or an asset did nothing.
+
+- [#112](https://github.com/simonliu-ai-product/open-doc/pull/112) [`3217a67`](https://github.com/simonliu-ai-product/open-doc/commit/3217a675206e3936493988bdbdc8e43b2ac13b11) Thanks [@LiuYuWei](https://github.com/LiuYuWei)! - The viewer works inside an editor webview (VS Code and the editors built on it), whose frame may not print, copy through `navigator.clipboard` or go fullscreen. Download → PDF no longer hangs at 99% there: the dev server renders the PDF headless, as `open-doc export` does, and the browser saves it. Copy buttons fall back to the older selection copy and, failing that, show the text to copy by hand. The fullscreen button is hidden where fullscreen is not allowed.
+
+- [#108](https://github.com/simonliu-ai-product/open-doc/pull/108) [`d3276e4`](https://github.com/simonliu-ai-product/open-doc/commit/d3276e4ffe40d48e891dbb36d6820a786a17581b) Thanks [@LiuYuWei](https://github.com/LiuYuWei)! - The authoring skill now opens with how to change an existing item: edit the lines that change, restyle through the palette, design or theme, and write the whole file only for a new item or a new structure.
+
 ## 0.17.1
 
 ### Patch Changes
