@@ -943,3 +943,61 @@ describe('calibrated against Word’s recorded page breaks', () => {
     expect(times.css.lineHeight).toBe(1.15);
   });
 });
+
+describe('Word comments', () => {
+  it('become @doc-comment markers on the paragraph they are about', () => {
+    const files = unzipSync(
+      docx(
+        p(
+          `<w:commentRangeStart w:id="0"/>${r('Budget total')}<w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r>`,
+        ),
+      ),
+    );
+    files['word/comments.xml'] = strToU8(
+      `<w:comments ${W}><w:comment w:id="0" w:author="Ana" w:date="2026-03-01T09:00:00Z"><w:p><w:r><w:t>Check this</w:t></w:r></w:p><w:p><w:r><w:t>against Q1</w:t></w:r></w:p></w:comment></w:comments>`,
+    );
+    const layout = readDocxLayout(zipSync(files));
+    expect(layout.warnings).toEqual([]);
+    const source = generateLayoutSource(layout, { docId: 't', title: 'T', createdAt: 'x' }).source;
+    const marker = source.match(
+      /\{\/\* @doc-comment id="(c-[a-f0-9]+)" ts="([^"]+)" text="([\w-]+)" \*\/\}Budget total/,
+    );
+    expect(marker?.[2]).toBe('2026-03-01T09:00:00.000Z');
+    expect(JSON.parse(Buffer.from(marker?.[3] ?? '', 'base64url').toString())).toEqual({
+      note: 'Ana: Check this\nagainst Q1',
+    });
+    expect(
+      generateLayoutSource(readDocxLayout(zipSync(files)), {
+        docId: 't',
+        title: 'T',
+        createdAt: 'x',
+      }).source,
+    ).toContain(marker?.[1]);
+  });
+});
+
+describe('several Word comments on one paragraph', () => {
+  it('become one marker holding them all, since markers are read one to a line', () => {
+    const files = unzipSync(
+      docx(
+        p(
+          `${r('A')}<w:r><w:commentReference w:id="1"/></w:r>${r('B')}<w:r><w:commentReference w:id="2"/></w:r>`,
+        ),
+      ),
+    );
+    files['word/comments.xml'] = strToU8(
+      `<w:comments ${W}><w:comment w:id="1" w:author="Ana"><w:p><w:r><w:t>one</w:t></w:r></w:p></w:comment><w:comment w:id="2"><w:p><w:r><w:t>two</w:t></w:r></w:p></w:comment></w:comments>`,
+    );
+    const { source } = generateLayoutSource(readDocxLayout(zipSync(files)), {
+      docId: 't',
+      createdAt: 'x',
+    });
+    const markers = [
+      ...source.matchAll(/@doc-comment id="c-[a-f0-9]+" ts="[^"]+" text="([\w-]+)"/g),
+    ];
+    expect(markers).toHaveLength(1);
+    expect(JSON.parse(Buffer.from(markers[0][1], 'base64url').toString()).note).toBe(
+      'Ana: one\n\ntwo',
+    );
+  });
+});
