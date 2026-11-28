@@ -193,6 +193,14 @@ export async function mountPrintCopy(
   return { root, dispose };
 }
 
+/** The page is in a frame that may not print; the caller can make the PDF another way. */
+export class PrintBlockedError extends Error {
+  constructor() {
+    super('printing is blocked in this frame');
+    this.name = 'PrintBlockedError';
+  }
+}
+
 export async function exportDocAsPdf(
   doc: DocModule,
   docId: string,
@@ -206,8 +214,18 @@ export async function exportDocAsPdf(
 
   try {
     onProgress?.({ phase: 'printing', current: total, total, percent: 99 });
+    // A frame without `allow-modals` ignores print() without a word: no beforeprint, no
+    // afterprint, and the export would wait for a dialog that never opens.
+    let started = false;
+    const onBefore = () => {
+      started = true;
+    };
+    window.addEventListener('beforeprint', onBefore, { once: true });
     const printDone = waitForAfterPrint();
     window.print();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    window.removeEventListener('beforeprint', onBefore);
+    if (!started) throw new PrintBlockedError();
     await printDone;
   } finally {
     onProgress?.({ phase: 'done', current: total, total, percent: 100 });
