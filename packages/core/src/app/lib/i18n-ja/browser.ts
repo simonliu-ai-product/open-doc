@@ -14,6 +14,7 @@ export const BROWSER: Record<string, string> = {
   Rename: '名前を変更',
   Duplicate: '複製',
   'Move to': '移動',
+  Replace: '置き換え',
   Delete: '削除',
   'Delete folder': 'フォルダを削除',
   'Delete document': 'ドキュメントを削除',
