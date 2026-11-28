@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { b64urlEncode } from '../editing/comments.ts';
 import type {
   Css,
   DocxLayout,
@@ -186,6 +188,8 @@ function renderRuns(p: LParagraph, base: Css, ctx: Context): string {
     .map((run, index) => {
       if (run.kind === 'text') written += run.text;
       switch (run.kind) {
+        case 'comment':
+          return '';
         case 'break':
           return '<br />';
         case 'image': {
@@ -415,6 +419,25 @@ function flags(block: LBlock): string {
   ].join('');
 }
 
+/**
+ * Word's comments on a paragraph, as one `@doc-comment` marker first in its element, where the
+ * Comments panel pins it and the apply-comments skill reads it. One, because markers are read
+ * one to a line. The id comes from the comments, so the same file imports to the same source.
+ */
+function commentMarkers(p: LParagraph): string {
+  const comments = p.runs.filter(
+    (run): run is Extract<LRun, { kind: 'comment' }> => run.kind === 'comment',
+  );
+  if (comments.length === 0) return '';
+  const note = comments
+    .map((run) => (run.author ? `${run.author}: ${run.text}` : run.text))
+    .join('\n\n');
+  const dates = comments.map((run) => run.date).filter((date): date is string => !!date);
+  const ts = dates.sort()[0] ?? '1970-01-01T00:00:00.000Z';
+  const id = `c-${createHash('sha256').update(`${ts}\n${note}`).digest('hex').slice(0, 12)}`;
+  return `{/* @doc-comment id="${id}" ts="${ts}" text="${b64urlEncode(JSON.stringify({ note }))}" */}`;
+}
+
 function renderParagraph(p: LParagraph, ctx: Context, pad: string): string {
   const heading = !!p.heading;
   const boxed = p.runs.some(
@@ -437,7 +460,7 @@ function renderParagraph(p: LParagraph, ctx: Context, pad: string): string {
   const after = Math.max(0, ...p.runs.map((run) => (run.kind === 'box' ? (run.after ?? 0) : 0)));
   if (after > 0) css.paddingBottom = after;
   const inline = p.runs.some((run) => run.kind !== 'box');
-  const content = `${renderRuns(p, base, ctx)}${inline ? '' : '<br />'}`;
+  const content = `${commentMarkers(p)}${renderRuns(p, base, ctx)}${inline ? '' : '<br />'}`;
   return `${pad}<${tag}${styleAttr(css)}${flags(p)}>${content}</${tag}>`;
 }
 

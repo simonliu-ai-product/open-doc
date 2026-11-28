@@ -91,6 +91,8 @@ export type LRun =
   | { kind: 'anchor'; id: string }
   /** A footnote: its marker here, its text at the foot of whichever page this lands on. */
   | { kind: 'note'; blocks: LParagraph[] }
+  /** A Word comment on this paragraph: it becomes a `@doc-comment` note on the element. */
+  | { kind: 'comment'; text: string; author?: string; date?: string }
   /** A drawn shape with no text or picture in it: a rule across the page, a bar of colour. */
   | { kind: 'shape'; css: Css }
   /** A Word chart, kept as data: open-doc draws it, and it stays editable. */
@@ -1907,9 +1909,12 @@ class LayoutReader {
         case 'w:endnoteReference':
           this.readNote(node, css, out());
           break;
-        case 'w:commentReference':
-          this.count('comment');
+        case 'w:commentReference': {
+          const comment = this.readComment(node);
+          if (comment) out().push(comment);
+          else this.count('comment');
           break;
+        }
         case 'w:fldChar': {
           const type = node.attrs['w:fldCharType'];
           if (type === 'begin') this.fields.push({ instr: '', result: false });
@@ -1991,6 +1996,26 @@ class LayoutReader {
     const tabPx = tabs * this.hx(this.tabStop);
     if (tabPx && em) return `calc(${round(em)}em + ${round(tabPx)}px)`;
     return tabPx ? `${round(tabPx)}px` : `${round(em)}em`;
+  }
+
+  private readComment(node: XmlElement): Extract<LRun, { kind: 'comment' }> | undefined {
+    const part = this.pkg.partOf('/comments', 'comments.xml');
+    const comment =
+      part && elements(part, 'w:comment').find((el) => el.attrs['w:id'] === node.attrs['w:id']);
+    if (!comment) return undefined;
+    const text = elements(comment, 'w:p')
+      .map((p) => descendants(p, 'w:t').map(textContent).join(''))
+      .join('\n')
+      .trim();
+    if (!text) return undefined;
+    const author = comment.attrs['w:author']?.trim();
+    const date = comment.attrs['w:date'];
+    return {
+      kind: 'comment',
+      text,
+      ...(author ? { author } : {}),
+      ...(date && !Number.isNaN(Date.parse(date)) ? { date: new Date(date).toISOString() } : {}),
+    };
   }
 
   private readNote(node: XmlElement, css: Css, out: LRun[]) {
