@@ -72,4 +72,7 @@ export const DOC: Record<string, string> = {
   'Could not make the PDF': '无法生成 PDF',
   'Saved the whole document': '已保存整份文档',
   'This window cannot print a page range.': '此窗口无法只打印部分页面。',
+  'Open in browser': '在浏览器中打开',
+  'Open the document in your browser and save the PDF there.':
+    '请在浏览器中打开文档，并从那里保存 PDF。',
 };
