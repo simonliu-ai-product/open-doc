@@ -73,4 +73,7 @@ export const DOC: Record<string, string> = {
   'Could not make the PDF': 'PDF를 만들 수 없습니다',
   'Saved the whole document': '문서 전체를 저장했습니다',
   'This window cannot print a page range.': '이 창에서는 일부 페이지만 인쇄할 수 없습니다.',
+  'Open in browser': '브라우저에서 열기',
+  'Open the document in your browser and save the PDF there.':
+    '브라우저에서 문서를 열고 거기서 PDF로 저장하세요.',
 };

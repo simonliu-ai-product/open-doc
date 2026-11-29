@@ -72,6 +72,7 @@ import { downloadBlob, downloadName } from '../lib/export-dom';
 import { exportDocAsHtml } from '../lib/export-html';
 import { exportDocAsImages } from '../lib/export-image';
 import { exportDocAsPdf, PrintBlockedError } from '../lib/export-pdf';
+import { getHost, hostCan } from '../lib/host';
 import { useLocale, useT } from '../lib/i18n';
 import { type OutlineEntry, useDocOutline } from '../lib/outline';
 import {
@@ -564,16 +565,31 @@ export function Doc() {
    */
   const pdfFromServer = async (partial: boolean): Promise<boolean> => {
     if (!doc || !docId) return false;
+    // A host that can open the page in the person's browser turns the failure into one click.
+    const host = getHost();
+    const inBrowser =
+      host?.openInBrowser && hostCan(host, 'openInBrowser')
+        ? {
+            label: t('Open in browser'),
+            onClick: () => host.openInBrowser?.(window.location.href),
+          }
+        : undefined;
     if (!import.meta.env.DEV) {
       toast.error(t('This window cannot print'), {
         description: t('Open the document in a browser to save a PDF.'),
+        ...(inBrowser ? { action: inBrowser } : {}),
       });
       return false;
     }
     const res = await fetch(`/__docs/${encodeURIComponent(docId)}/pdf`, { method: 'POST' });
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      toast.error(t('Could not make the PDF'), { description: body.error ?? res.statusText });
+      toast.error(t('Could not make the PDF'), {
+        description: inBrowser
+          ? t('Open the document in your browser and save the PDF there.')
+          : (body.error ?? res.statusText),
+        ...(inBrowser ? { action: inBrowser } : {}),
+      });
       return false;
     }
     downloadBlob(await res.blob(), `${downloadName(doc, docId)}.pdf`);

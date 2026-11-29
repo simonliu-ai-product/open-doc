@@ -75,4 +75,7 @@ export const DOC: Record<string, string> = {
   'Saved the whole document': 'ドキュメント全体を保存しました',
   'This window cannot print a page range.':
     'このウィンドウではページ範囲を指定して印刷できません。',
+  'Open in browser': 'ブラウザで開く',
+  'Open the document in your browser and save the PDF there.':
+    'ブラウザでドキュメントを開き、そこから PDF を保存してください。',
 };
