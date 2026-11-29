@@ -6,7 +6,7 @@
  */
 
 type Kind = 'error' | 'success';
-type Options = { description?: string };
+type Options = { description?: string; action?: { label: string; onClick: () => void } };
 
 const SHOWN_MS = 5000;
 
@@ -40,8 +40,22 @@ function show(kind: Kind, message: string, options?: Options): void {
     body.textContent = options.description;
     card.append(body);
   }
+  if (options?.action) {
+    const { label, onClick } = options.action;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className =
+      'mt-2 h-7 rounded-md border border-border px-2.5 font-medium text-[12px] hover:bg-accent';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      card.remove();
+      onClick();
+    });
+    card.append(button);
+  }
   host().append(card);
-  setTimeout(() => card.remove(), SHOWN_MS);
+  // A card with a button stays long enough to be pressed.
+  setTimeout(() => card.remove(), options?.action ? SHOWN_MS * 3 : SHOWN_MS);
 }
 
 export const toast = {

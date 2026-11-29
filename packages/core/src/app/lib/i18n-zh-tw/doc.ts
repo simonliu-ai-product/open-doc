@@ -72,4 +72,7 @@ export const DOC: Record<string, string> = {
   'Could not make the PDF': '無法產生 PDF',
   'Saved the whole document': '已儲存整份文件',
   'This window cannot print a page range.': '這個視窗無法只列印部分頁面。',
+  'Open in browser': '在瀏覽器開啟',
+  'Open the document in your browser and save the PDF there.':
+    '請在瀏覽器打開文件，從那裡儲存 PDF。',
 };
