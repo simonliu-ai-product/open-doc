@@ -9,7 +9,8 @@ export type HostCapability =
   | 'openHome'
   | 'guardUnsaved'
   | 'printToPdf'
-  | 'translucent';
+  | 'translucent'
+  | 'openInBrowser';
 
 export interface HostTheme {
   mode: 'light' | 'dark';
@@ -37,6 +38,8 @@ export interface OpenxHost {
   openHome?(path?: string): boolean;
   guardUnsaved?(guard: UnsavedGuard): () => void;
   printToPdf?(filename: string): Promise<boolean>;
+  /** Opens this server's page in the person's own browser, where the viewer can do all it does. */
+  openInBrowser?(url: string): boolean;
   translucent?: boolean;
 }
 
