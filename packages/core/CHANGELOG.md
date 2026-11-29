@@ -1,5 +1,11 @@
 # @open-document/core
 
+## 0.17.3
+
+### Patch Changes
+
+- [#113](https://github.com/simonliu-ai-product/open-doc/pull/113) [`2a6b3fb`](https://github.com/simonliu-ai-product/open-doc/commit/2a6b3fb3b777a6026bb55f7ac9e3bfa34ad0bdd7) Thanks [@LiuYuWei](https://github.com/LiuYuWei)! - When an editor's frame cannot make a PDF (printing is blocked and the dev server has no headless browser), and the host app offers the open-x host protocol's new `openInBrowser`, the message comes with an Open in browser button: the document opens in the person's own browser, where Download → PDF prints as usual.
+
 ## 0.17.2
 
 ### Patch Changes
