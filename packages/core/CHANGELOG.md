@@ -1,5 +1,13 @@
 # @open-document/core
 
+## 0.18.0
+
+### Minor Changes
+
+- [#119](https://github.com/simonliu-ai-product/open-doc/pull/119) [`47083f4`](https://github.com/simonliu-ai-product/open-doc/commit/47083f46413259f471c8053a9e4bc2b6dac080ad) Thanks [@LiuYuWei](https://github.com/LiuYuWei)! - The agent panel can run the Antigravity CLI (`agy`) you have installed and signed in, over the Agent Client Protocol (`agy acp`). It works in your project folder, so edits land on the page as it makes them; edits to documents and shared assets go ahead, while commands and edits elsewhere wait for your Allow. open-doc never reads agy's sign-in, and the panel asks you to accept short terms first. Models and the thinking levels each one offers are read from agy itself, so new models show up without an open-doc update.
+  
+  The cloud Antigravity agent is now named Antigravity Managed Agents and is listed after Codex and the Antigravity CLI. In the panel, the reasoning buttons no longer cut off their labels, a command you allowed no longer shows a second time, and links to local files in a reply show as file names instead of links that go nowhere.
+
 ## 0.17.3
 
 ### Patch Changes
