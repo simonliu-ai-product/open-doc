@@ -1,5 +1,12 @@
 # @open-document/mcp
 
+## 0.11.2
+
+### Patch Changes
+
+- Updated dependencies [[`47083f4`](https://github.com/simonliu-ai-product/open-doc/commit/47083f46413259f471c8053a9e4bc2b6dac080ad)]:
+  - @open-document/core@0.18.0
+
 ## 0.11.1
 
 ### Patch Changes
