@@ -54,7 +54,7 @@ test.describe('agent panel', () => {
     expect(JSON.stringify(antigravity)).not.toMatch(/AIza/);
     // The Antigravity CLI reuses the user's own agy sign-in, which open-doc
     // never reads: the status only says whether the command is on PATH.
-    const agy = body.providers[1];
+    const agy = body.providers[1] as ProviderStatus & Record<string, unknown>;
     expect(agy.auth).toBe('cli');
     expect(agy.cliCommand).toBe('agy');
     expect(typeof agy.cliFound).toBe('boolean');
