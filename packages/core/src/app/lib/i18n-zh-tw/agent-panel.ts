@@ -156,4 +156,15 @@ export const AGENT_PANEL: Record<string, string> = {
   Enable: '啟用',
   'Not now': '稍後再說',
   'Accept the preview terms to use {name}.': '同意預覽版條款後即可使用 {name}。',
+  'open-doc starts the Antigravity CLI (agy) installed on this computer and talks to it over the Agent Client Protocol. agy signs in by itself: open-doc never reads or uses its sign-in, and what the agent does counts against your own Antigravity plan.':
+    'open-doc 會啟動這台電腦上安裝的 Antigravity CLI（agy），透過 Agent Client Protocol 與它溝通。登入由 agy 自己處理：open-doc 不會讀取或使用它的登入資訊，agent 的用量算在你自己的 Antigravity 方案。',
+  "agy sends your messages and the files the agent reads to Google. Google's Antigravity terms and the plan you signed in with apply, so do not use it on documents you may not share with Google.":
+    'agy 會把你的訊息和 agent 讀取的檔案送到 Google。適用 Google 的 Antigravity 條款與你登入的方案，所以不能分享給 Google 的文件請不要使用。',
+  'The agent works directly in this project folder on your computer, so its edits appear on the page as it makes them. Review the changes before you rely on them.':
+    'agent 直接在你電腦上的這個專案資料夾工作，所以它的修改會即時出現在頁面上。採用前請先檢查修改內容。',
+  'Edits to documents and shared assets go ahead without asking. Commands, and edits anywhere else, wait for your Allow unless Auto-approve is on.':
+    '修改文件和共用素材時不會詢問。執行指令，或修改其他地方的檔案，會先等你按「允許」，除非開啟了「自動核准」。',
+  'Accept the terms to use {name}.': '同意條款後即可使用 {name}。',
+  'Antigravity runs on this computer with your own sign-in, and you watch each change land on the page.':
+    'Antigravity 用你自己的登入在這台電腦上執行，每一處修改都會即時出現在頁面上。',
 };

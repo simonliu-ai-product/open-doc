@@ -159,4 +159,15 @@ export const AGENT_PANEL: Record<string, string> = {
   'Not now': '나중에',
   'Accept the preview terms to use {name}.':
     '프리뷰 약관에 동의하면 {name}을(를) 사용할 수 있습니다.',
+  'open-doc starts the Antigravity CLI (agy) installed on this computer and talks to it over the Agent Client Protocol. agy signs in by itself: open-doc never reads or uses its sign-in, and what the agent does counts against your own Antigravity plan.':
+    'open-doc는 이 컴퓨터에 설치된 Antigravity CLI(agy)를 실행하고 Agent Client Protocol로 통신합니다. 로그인은 agy가 직접 처리하며, open-doc는 그 로그인 정보를 읽거나 사용하지 않습니다. 에이전트 사용량은 본인의 Antigravity 요금제에 포함됩니다.',
+  "agy sends your messages and the files the agent reads to Google. Google's Antigravity terms and the plan you signed in with apply, so do not use it on documents you may not share with Google.":
+    'agy는 메시지와 에이전트가 읽는 파일을 Google로 보냅니다. Google의 Antigravity 약관과 로그인한 요금제가 적용되므로, Google과 공유할 수 없는 문서에는 사용하지 마세요.',
+  'The agent works directly in this project folder on your computer, so its edits appear on the page as it makes them. Review the changes before you rely on them.':
+    '에이전트는 이 컴퓨터의 프로젝트 폴더에서 직접 작업하므로 수정 내용이 바로 페이지에 나타납니다. 사용하기 전에 변경 사항을 확인하세요.',
+  'Edits to documents and shared assets go ahead without asking. Commands, and edits anywhere else, wait for your Allow unless Auto-approve is on.':
+    '문서와 공유 에셋 수정은 묻지 않고 진행됩니다. 명령 실행이나 그 밖의 위치 수정은 자동 승인이 꺼져 있으면 “허용”을 기다립니다.',
+  'Accept the terms to use {name}.': '약관에 동의하면 {name}을(를) 사용할 수 있습니다.',
+  'Antigravity runs on this computer with your own sign-in, and you watch each change land on the page.':
+    'Antigravity가 본인 로그인으로 이 컴퓨터에서 실행되며, 수정 내용이 페이지에 반영되는 모습을 바로 볼 수 있습니다.',
 };

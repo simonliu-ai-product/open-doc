@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { NoteMarkdown } from '@/components/note-markdown';
+import { unlinkLocalFiles } from '../../../agent/prompt';
 
 type Segment = { type: 'text'; text: string } | { type: 'code'; code: string };
 
@@ -23,7 +24,13 @@ function splitFences(text: string): Segment[] {
 }
 
 export function AgentMarkdown({ text }: { text: string }) {
-  const segments = useMemo(() => splitFences(text), [text]);
+  const segments = useMemo(
+    () =>
+      splitFences(text).map((s) =>
+        s.type === 'text' ? { ...s, text: unlinkLocalFiles(s.text) } : s,
+      ),
+    [text],
+  );
   return (
     <div className="space-y-2 text-[12.5px] leading-[1.55] [&_ol]:my-1 [&_ul]:my-1">
       {segments.map((segment, i) =>

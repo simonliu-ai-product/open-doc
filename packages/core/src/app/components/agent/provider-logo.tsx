@@ -20,7 +20,7 @@ export function ProviderLogo({
   provider,
   ...props
 }: { provider: AgentProviderId } & SVGProps<SVGSVGElement>) {
-  if (provider === 'antigravity') {
+  if (provider === 'antigravity' || provider === 'agy') {
     return <Orbit data-provider={provider} aria-hidden="true" {...props} />;
   }
   return <OpenAILogo data-provider={provider} {...props} />;

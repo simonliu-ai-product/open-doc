@@ -7,6 +7,7 @@ import {
   extractQuestionBlock,
   stripDocSlug,
   systemPromptAppend,
+  unlinkLocalFiles,
 } from './prompt.ts';
 
 describe('systemPromptAppend', () => {
@@ -140,5 +141,21 @@ describe('text questions', () => {
     const questions = [{ header: '', question: 'Pages?', options: [], multiSelect: false }];
     expect(answersPrompt(questions, { 'Pages?': '2-3' })).toContain('- Pages? 2-3');
     expect(answersPrompt(questions, null)).toContain('skipped');
+  });
+});
+
+describe('unlinkLocalFiles', () => {
+  it('keeps only the name of a linked local file', () => {
+    expect(
+      unlinkLocalFiles(
+        'Edited [index.tsx](file:///Users/me/ws/docs/a/index.tsx) and [usage.csv](docs/a/data/usage.csv).',
+      ),
+    ).toBe('Edited `index.tsx` and `usage.csv`.');
+    expect(unlinkLocalFiles('See [`flow.ts`](/abs/src/flow.ts:12).')).toBe('See `flow.ts`.');
+  });
+
+  it('leaves web links alone', () => {
+    const text = 'Read [the guide](https://example.com/guide).';
+    expect(unlinkLocalFiles(text)).toBe(text);
   });
 });

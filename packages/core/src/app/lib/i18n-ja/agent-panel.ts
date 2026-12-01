@@ -161,4 +161,15 @@ export const AGENT_PANEL: Record<string, string> = {
   'Not now': 'あとで',
   'Accept the preview terms to use {name}.':
     'プレビュー版の利用条件に同意すると {name} を使えます。',
+  'open-doc starts the Antigravity CLI (agy) installed on this computer and talks to it over the Agent Client Protocol. agy signs in by itself: open-doc never reads or uses its sign-in, and what the agent does counts against your own Antigravity plan.':
+    'open-doc はこのコンピューターにインストールされた Antigravity CLI（agy）を起動し、Agent Client Protocol で通信します。サインインは agy 自身が行い、open-doc がそのサインイン情報を読み取ったり使ったりすることはありません。エージェントの利用分はご自身の Antigravity プランに計上されます。',
+  "agy sends your messages and the files the agent reads to Google. Google's Antigravity terms and the plan you signed in with apply, so do not use it on documents you may not share with Google.":
+    'agy はメッセージとエージェントが読むファイルを Google に送信します。Google の Antigravity 利用規約とサインインしたプランが適用されるため、Google と共有できない文書には使わないでください。',
+  'The agent works directly in this project folder on your computer, so its edits appear on the page as it makes them. Review the changes before you rely on them.':
+    'エージェントはこのコンピューター上のプロジェクトフォルダーで直接作業するため、編集はその場でページに反映されます。採用する前に変更内容を確認してください。',
+  'Edits to documents and shared assets go ahead without asking. Commands, and edits anywhere else, wait for your Allow unless Auto-approve is on.':
+    '文書と共有アセットの編集は確認なしで行われます。コマンドの実行やそれ以外の場所の編集は、自動承認がオフの間は「許可」を待ちます。',
+  'Accept the terms to use {name}.': '規約に同意すると {name} を使えます。',
+  'Antigravity runs on this computer with your own sign-in, and you watch each change land on the page.':
+    'Antigravity がご自身のサインインでこのコンピューター上で動き、変更がページに反映される様子をその場で確認できます。',
 };

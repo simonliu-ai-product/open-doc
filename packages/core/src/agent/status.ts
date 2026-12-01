@@ -38,6 +38,27 @@ async function providerStatus(
       ...shared,
     };
   }
+  if (provider.auth === 'cli') {
+    const cliPath = findOnPath(provider.cliCommand);
+    const [cliVersion, models] = await Promise.all([
+      cliPath ? commandVersion(cliPath) : null,
+      cliPath ? provider.models() : Promise.resolve([]),
+    ]);
+    return {
+      id: provider.id,
+      name: provider.name,
+      sdkPackage: '',
+      sdkVersion: null,
+      cliCommand: provider.cliCommand,
+      cliFound: cliPath !== null,
+      cliVersion,
+      ready: cliPath !== null && consent?.accepted !== false,
+      models,
+      auth: 'cli',
+      keyFound: null,
+      ...shared,
+    };
+  }
   const sdk = resolveWorkspacePackage(userCwd, provider.sdkPackage);
   const cliPath = findOnPath(provider.cliCommand);
   const [cliVersion, models] = await Promise.all([

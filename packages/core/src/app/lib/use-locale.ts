@@ -147,6 +147,16 @@ const AGENT = {
     auth: 'open-doc uses only your API key. It never uses your Antigravity or Google account sign-in, and the key is never sent to the browser.',
     withdraw: 'You can withdraw your consent at any time from Manage agents.',
   },
+  cliTerms: {
+    account:
+      'open-doc starts the Antigravity CLI (agy) installed on this computer and talks to it over the Agent Client Protocol. agy signs in by itself: open-doc never reads or uses its sign-in, and what the agent does counts against your own Antigravity plan.',
+    data: "agy sends your messages and the files the agent reads to Google. Google's Antigravity terms and the plan you signed in with apply, so do not use it on documents you may not share with Google.",
+    local:
+      'The agent works directly in this project folder on your computer, so its edits appear on the page as it makes them. Review the changes before you rely on them.',
+    permissions:
+      'Edits to documents and shared assets go ahead without asking. Commands, and edits anywhere else, wait for your Allow unless Auto-approve is on.',
+    withdraw: 'You can withdraw your consent at any time from Manage agents.',
+  },
   termsAgree: 'I have read and agree to these terms',
   termsAccept: 'Accept',
   termsAccepted: 'Terms accepted · {version}',
@@ -166,6 +176,9 @@ const AGENT = {
   enable: 'Enable',
   enableLater: 'Not now',
   notReadyTerms: 'Accept the preview terms to use {name}.',
+  notReadyCliTerms: 'Accept the terms to use {name}.',
+  enableCliHint:
+    'Antigravity runs on this computer with your own sign-in, and you watch each change land on the page.',
 };
 
 type Strings<T> = { [K in keyof T]: T[K] extends string ? string : Strings<T[K]> };
