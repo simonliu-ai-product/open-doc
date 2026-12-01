@@ -19,7 +19,7 @@ const CLI_INSTALL: Partial<Record<AgentProviderId, string>> = {
 };
 
 function needsCli(p: AgentProviderStatus): boolean {
-  return p.auth === 'sdk' && !p.cliFound && !p.ready;
+  return (p.auth === 'sdk' || p.auth === 'cli') && !p.cliFound && !p.ready;
 }
 
 // Nothing the panel can do for it yet: a CLI to install or a key to add.
@@ -66,6 +66,8 @@ export function ConnectView({ onConnected }: { onConnected?: () => void } = {}) 
           {providers.map((provider) =>
             provider.auth === 'api-key' ? (
               <ApiKeyCard key={provider.id} provider={provider} onConnected={onConnected} />
+            ) : provider.auth === 'cli' ? (
+              <CliCard key={provider.id} provider={provider} onConnected={onConnected} />
             ) : (
               <ProviderCard
                 key={provider.id}
@@ -217,6 +219,8 @@ const TERM_KEYS = [
   'withdraw',
 ] as const;
 
+const CLI_TERM_KEYS = ['account', 'data', 'local', 'permissions', 'withdraw'] as const;
+
 /**
  * The terms an agent needs accepted, and the setup accepting them starts. It
  * settles only once local mode is ready, so the first turn after it never runs
@@ -276,9 +280,9 @@ export function ProviderConsent({
         </p>
       </div>
       <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-[11.5px] leading-relaxed">
-        {TERM_KEYS.map((key) => (
-          <li key={key}>{t.agent.terms[key]}</li>
-        ))}
+        {provider.auth === 'cli'
+          ? CLI_TERM_KEYS.map((key) => <li key={key}>{t.agent.cliTerms[key]}</li>)
+          : TERM_KEYS.map((key) => <li key={key}>{t.agent.terms[key]}</li>)}
       </ol>
       <div className="sticky bottom-0 -mx-3 -mb-3 flex flex-col gap-2 rounded-b-[8px] border-t border-border bg-card px-3 py-2.5">
         <label className="flex cursor-pointer items-start gap-2 text-[11.5px] font-medium">
@@ -446,6 +450,114 @@ function ApiKeyCard({
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+function ConsentFooter({ provider }: { provider: AgentProviderStatus }) {
+  const t = useLocale();
+  const [withdrawing, setWithdrawing] = useState(false);
+  const consent = provider.consent;
+  if (!consent?.accepted) return null;
+
+  const withdraw = async () => {
+    setWithdrawing(true);
+    try {
+      await setProviderConsent(provider.id, consent.version, false);
+    } catch (err) {
+      toast.error(t.agent.toastTermsFailed, {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setWithdrawing(false);
+    }
+  };
+
+  return (
+    <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <span>{format(t.agent.termsAccepted, { version: consent.version })}</span>
+      <button
+        type="button"
+        className="underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+        disabled={withdrawing}
+        onClick={withdraw}
+      >
+        {t.agent.termsWithdraw}
+      </button>
+    </div>
+  );
+}
+
+// An agent that is its own signed-in CLI: nothing to install, only its terms.
+function CliCard({
+  provider,
+  onConnected,
+}: {
+  provider: AgentProviderStatus;
+  onConnected?: () => void;
+}) {
+  const t = useLocale();
+  const [reading, setReading] = useState(false);
+  const accepted = provider.consent?.accepted ?? true;
+  const cliLabel = provider.cliFound
+    ? provider.cliVersion
+      ? format(t.agent.cliFound, { version: provider.cliVersion })
+      : t.agent.cliFoundNoVersion
+    : t.agent.cliMissing;
+
+  return (
+    <div
+      data-agent-provider-card={provider.id}
+      className="rounded-[8px] border border-border bg-card p-3 shadow-edge"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="flex items-center gap-1.5 font-heading text-[13px] font-semibold tracking-tight">
+            <ProviderLogo provider={provider.id} className="size-3.5 shrink-0" />
+            {provider.name}
+          </h3>
+          <p
+            className={cn(
+              'mt-0.5 flex items-center gap-1 text-[11px]',
+              provider.cliFound ? 'text-muted-foreground' : 'text-amber-600 dark:text-amber-400',
+            )}
+          >
+            <Terminal className="size-3" aria-hidden />
+            {cliLabel}
+          </p>
+        </div>
+        {provider.ready ? (
+          <span className="inline-flex items-center gap-1 rounded-[5px] bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+            <Check className="size-3" aria-hidden />
+            {t.agent.connected}
+          </span>
+        ) : provider.cliFound && !accepted && !reading ? (
+          <Button size="sm" onClick={() => setReading(true)}>
+            {t.agent.termsReview}
+          </Button>
+        ) : null}
+      </div>
+
+      {!provider.cliFound && (
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          {format(t.agent.cliHint, { name: provider.name })}
+        </p>
+      )}
+
+      {reading && (
+        <div className="mt-3 border-t border-border pt-3">
+          <ProviderConsent
+            provider={provider}
+            onCancel={() => setReading(false)}
+            onDone={() => {
+              setReading(false);
+              onConnected?.();
+            }}
+          />
+        </div>
+      )}
+
+      <ConsentFooter provider={provider} />
     </div>
   );
 }

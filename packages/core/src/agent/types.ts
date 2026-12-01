@@ -1,8 +1,10 @@
 // Anthropic does not allow a third-party product to run on a reader's claude.ai
-// login, so Claude Code is not offered here. Antigravity runs on the user's own
-// Gemini API key, never their Antigravity sign-in, for the same reason. A new
-// agent is one more id.
-export const AGENT_PROVIDER_IDS = ['codex', 'antigravity'] as const;
+// login, so Claude Code is not offered here. 'antigravity' runs Google's managed
+// agent on the user's own Gemini API key; 'agy' drives the user's own signed-in
+// Antigravity CLI over ACP, which Antigravity's terms allow (the unmodified
+// harness through a supported interface), and never touches its credentials.
+// A new agent is one more id.
+export const AGENT_PROVIDER_IDS = ['codex', 'antigravity', 'agy'] as const;
 
 export type AgentProviderId = (typeof AGENT_PROVIDER_IDS)[number];
 
@@ -43,7 +45,8 @@ export type AgentProviderStatus = {
   ready: boolean;
   models: AgentModelOption[];
   // 'sdk' agents connect by installing their SDK beside a signed-in CLI;
-  // 'api-key' agents need a key in the environment and nothing installed.
+  // 'api-key' agents need a key in the environment and nothing installed;
+  // 'cli' agents need only their signed-in CLI on PATH.
   auth: AgentProviderAuth;
   preview: boolean;
   keyFound: boolean | null;
@@ -52,7 +55,7 @@ export type AgentProviderStatus = {
   runtime: AgentRuntime | null;
 };
 
-export type AgentProviderAuth = 'sdk' | 'api-key';
+export type AgentProviderAuth = 'sdk' | 'api-key' | 'cli';
 
 export type AgentRuntime = {
   mode: 'local' | 'cloud';

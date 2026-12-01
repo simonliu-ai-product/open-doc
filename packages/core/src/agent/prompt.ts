@@ -103,6 +103,21 @@ export function stripDocSlug(text: string): string {
     .trimEnd();
 }
 
+const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+/**
+ * Agents link the files they touched as `[name](file:///abs/path)`. Those
+ * paths mean nothing in the panel, so a link to a local file keeps only its
+ * name, set as code. Web links stay as written.
+ */
+export function unlinkLocalFiles(text: string): string {
+  return text.replace(LINK, (whole, label: string, target: string) => {
+    if (SCHEME.test(target) && !target.startsWith('file:')) return whole;
+    return /`/.test(label) ? label : `\`${label}\``;
+  });
+}
+
 /** What the panel's "fix" button sends after a check the dev server ran. */
 export function checkFixPrompt(
   docId: string,

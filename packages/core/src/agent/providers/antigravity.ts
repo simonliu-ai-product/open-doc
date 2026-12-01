@@ -323,7 +323,10 @@ export function createAntigravityMapper(
           finishText(event.index);
           return;
         case 'error':
-          emit({ type: 'error', text: event.error?.message ?? 'Antigravity reported an error.' });
+          emit({
+            type: 'error',
+            text: event.error?.message ?? 'Antigravity Managed Agents reported an error.',
+          });
           return;
         default:
           return;
@@ -471,7 +474,7 @@ async function streamTurn(
   }
   if (opts.signal.aborted) return null;
   if (mapper.status === 'failed' || mapper.status === 'cancelled') {
-    throw new Error(`The Antigravity turn ${mapper.status}.`);
+    throw new Error(`The Antigravity Managed Agents turn ${mapper.status}.`);
   }
   if (mapper.status === 'incomplete') {
     opts.emit({
@@ -485,7 +488,7 @@ async function streamTurn(
 export function createAntigravityProvider(): AgentProvider {
   return {
     id: 'antigravity',
-    name: 'Antigravity',
+    name: 'Antigravity Managed Agents',
     sdkPackage: '',
     cliCommand: '',
     askInstruction: TEXT_QUESTIONS_INSTRUCTION,
@@ -510,12 +513,19 @@ export function createAntigravityProvider(): AgentProvider {
     dispose: stopWorker,
     async run(opts: ProviderRunOptions): Promise<void> {
       if (!(await hasConsent(opts.cwd, 'antigravity', ANTIGRAVITY_CONSENT_VERSION))) {
-        throw new Error('Accept the Antigravity preview terms in the agent panel first.');
+        throw new Error(
+          'Accept the Antigravity Managed Agents preview terms in the agent panel first.',
+        );
       }
       const key = await resolveApiKey(opts.cwd);
-      if (!key) throw new Error(`Set ${KEY_ENV} in the environment or .env to use Antigravity.`);
+      if (!key)
+        throw new Error(
+          `Set ${KEY_ENV} in the environment or .env to use Antigravity Managed Agents.`,
+        );
       if (!opts.docDir) {
-        throw new Error('Open a document first: Antigravity works on one document at a time.');
+        throw new Error(
+          'Open a document first: Antigravity Managed Agents works on one document at a time.',
+        );
       }
       const docRel = path.relative(opts.cwd, opts.docDir).split(path.sep).join('/');
       const turn = Date.now().toString(36);

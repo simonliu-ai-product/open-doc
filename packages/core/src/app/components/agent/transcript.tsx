@@ -333,6 +333,9 @@ type Block = { key: string; item: AgentItem } | { key: string; tools: ToolEntry[
 function toBlocks(items: AgentItem[]): Block[] {
   const blocks: Block[] = [];
   for (const item of items) {
+    // An allowed request is the tool row next to it, which already shows the
+    // command; only a denied or pending one needs a row of its own.
+    if (item.kind === 'permission' && item.status === 'allowed') continue;
     const last = blocks.at(-1);
     if (item.kind === 'tool' && last && 'tools' in last) last.tools.push(item);
     else if (item.kind === 'tool') blocks.push({ key: item.id, tools: [item] });
@@ -559,7 +562,12 @@ function PermissionItem({
         <span className="shrink-0">
           {item.status === 'allowed' ? t.agent.allowed : t.agent.denied}
         </span>
-        <span className="min-w-0 truncate text-foreground/70">{item.title}</span>
+        <span className="shrink-0 text-foreground/70">{item.title}</span>
+        {item.detail && (
+          <span className="min-w-0 truncate font-mono text-[10.5px]" title={item.detail}>
+            {item.detail}
+          </span>
+        )}
       </p>
     );
   }

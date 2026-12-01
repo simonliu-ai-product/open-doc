@@ -88,7 +88,9 @@ export function AgentPanel({
     status?.providers.find(
       (p) =>
         p.id === enablingId ||
-        (p.auth === 'api-key' && p.keyFound && p.consent && !p.consent.accepted),
+        (((p.auth === 'api-key' && p.keyFound) || (p.auth === 'cli' && p.cliFound)) &&
+          p.consent &&
+          !p.consent.accepted),
     ) ?? null;
   const [dismissedPromo, setDismissedPromo] = useState(readPromoHidden);
   const promoHidden = pendingAgent !== null && dismissedPromo === pendingAgent.id;
@@ -493,12 +495,16 @@ function ModelMenu({
                 ? format(shown.keyFound ? t.agent.notReadyTerms : t.agent.notReadyApiKey, {
                     name: shown.name,
                   })
-                : shown.cliFound
-                  ? format(t.agent.connectInstallHint, {
-                      pkg: shown.sdkPackage,
-                      pm: status?.packageManager ?? 'npm',
+                : shown.auth === 'cli'
+                  ? format(shown.cliFound ? t.agent.notReadyCliTerms : t.agent.cliHint, {
+                      name: shown.name,
                     })
-                  : format(t.agent.cliHint, { name: shown.name })}
+                  : shown.cliFound
+                    ? format(t.agent.connectInstallHint, {
+                        pkg: shown.sdkPackage,
+                        pm: status?.packageManager ?? 'npm',
+                      })
+                    : format(t.agent.cliHint, { name: shown.name })}
             </p>
             <Button
               size="xs"
@@ -544,7 +550,7 @@ function ModelMenu({
             <div className="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
               {t.agent.reasoning}
             </div>
-            <div className="flex gap-0.5 rounded-[6px] bg-muted p-0.5">
+            <div className="flex flex-wrap gap-0.5 rounded-[6px] bg-muted p-0.5">
               {([null, ...selectedModel.efforts] as (AgentEffort | null)[]).map((e) => {
                 const checked = e === selectedEffort;
                 return (
@@ -554,7 +560,7 @@ function ModelMenu({
                     aria-pressed={checked}
                     onClick={() => setModelChoice(shown.id, { model: selectedModel.id, effort: e })}
                     className={cn(
-                      'h-6 min-w-0 flex-1 truncate rounded-[4px] px-1 text-[11.5px] text-muted-foreground outline-none transition-colors duration-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30',
+                      'h-6 flex-auto whitespace-nowrap rounded-[4px] px-1.5 text-[11.5px] text-muted-foreground outline-none transition-colors duration-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30',
                       checked && 'bg-background font-medium text-foreground shadow-edge',
                     )}
                   >
@@ -811,7 +817,7 @@ function EnableAgentCard({
       ) : (
         <>
           <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-            {t.agent.enableHint}
+            {provider.auth === 'cli' ? t.agent.enableCliHint : t.agent.enableHint}
           </p>
           <div className="mt-2.5 flex items-center gap-2">
             <Button
