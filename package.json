@@ -25,7 +25,7 @@
     "release": "turbo run build --filter=@open-document/core --filter=@open-document/cli --filter=@open-document/mcp && changeset publish"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.11",
+    "@biomejs/biome": "2.6.10",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.0",
     "turbo": "^2.10.12",
